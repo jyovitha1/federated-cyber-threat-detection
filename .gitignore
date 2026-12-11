@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Project runtime state (regenerated on first start)
+storage/*.db
+storage/*.db-wal
+storage/*.db-shm
+storage/logs/
+storage/models/
+storage/runs/
+data/raw/*
+data/processed/*
+data/audit/*
+
+# Keep folder placeholders so a fresh clone still has the tree
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/audit/.gitkeep
+
+# Datasets and archives (too large for git; see docs/DATASET_SETUP.md)
+*.csv
+*.npz
+*.joblib
+*.zip
+*.pcap
+*.pcap_iscx
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

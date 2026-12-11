@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="kpi-grid fade-up" style="margin-bottom:16px">
+  <div class="kpi" style="--kpi-color:#f43f5e;--kpi-glow:rgba(244,63,94,.18)"><div class="kpi-top"><span class="kpi-label">Open alerts</span><span class="kpi-icon"><svg><use href="#i-alert"/></svg></span></div>
+    <div class="kpi-value" id="secOpen">—</div><div class="kpi-meta" id="secTotalAlerts">—</div></div>
+  <div class="kpi" style="--kpi-color:#fb923c;--kpi-glow:rgba(251,146,60,.16)"><div class="kpi-top"><span class="kpi-label">Critical open</span><span class="kpi-icon"><svg><use href="#i-bolt"/></svg></span></div>
+    <div class="kpi-value" id="secCritical">—</div><div class="kpi-meta">requires response</div></div>
+  <div class="kpi" style="--kpi-color:#a78bfa;--kpi-glow:rgba(167,139,250,.16)"><div class="kpi-top"><span class="kpi-label">Flows analyzed</span><span class="kpi-icon"><svg><use href="#i-network"/></svg></span></div>
+    <div class="kpi-value" id="secAnalyzed">—</div><div class="kpi-meta" id="secBatches">—</div></div>
+  <div class="kpi" style="--kpi-color:#facc15;--kpi-glow:rgba(250,204,21,.16)"><div class="kpi-top"><span class="kpi-label">Attacks seen</span><span class="kpi-icon"><svg><use href="#i-shield"/></svg></span></div>
+    <div class="kpi-value" id="secAttacks">—</div><div class="kpi-meta" id="secRate">—</div></div>
+</div>
+
+<div class="row g-3 fade-up d1">
+  <div class="col-xl-7">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Attack timeline</div>
+          <h2 class="section-title">Malicious activity by hour</h2>
+          <p class="section-sub">Detections are timestamped when the silo agent classifies the flow, so the shape reflects rolling analysis batches.</p>
+        </div>
+        <div class="section-actions"><span class="live-indicator"><span class="dot"></span>rolling</span></div>
+      </div>
+      <div class="chart-box"><canvas id="securityTimeline"></canvas></div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="panel h-100">
+      <div class="section-head"><div class="sh-main"><div class="eyebrow">Risk profile</div><h2 class="section-title">Severity distribution</h2></div></div>
+      <div class="chart-box"><canvas id="securitySeverity"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1 fade-up d2">
+  <div class="col-xl-5">
+    <div class="panel h-100">
+      <div class="section-head"><div class="sh-main"><div class="eyebrow">Threat landscape</div><h2 class="section-title">Predicted categories</h2></div></div>
+      <div class="chart-box"><canvas id="securityClasses"></canvas></div>
+    </div>
+  </div>
+  <div class="col-xl-7">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main"><div class="eyebrow">Attacker infrastructure</div><h2 class="section-title">Top source addresses</h2></div>
+      </div>
+      <div class="table-shell">
+        <table class="data-table">
+          <thead><tr><th>Source IP</th><th>Attack flows</th><th>Silos targeted</th><th>Max severity</th></tr></thead>
+          <tbody id="sourceRows"><tr><td colspan="4" class="muted">No malicious sources yet.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="mt-3">
+        <div class="eyebrow mb-2">Risk by organization</div>
+        <div id="orgRisk"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-3 fade-up d3">
+  <div class="section-head">
+    <div class="sh-main">
+      <div class="eyebrow">Alert queue</div>
+      <h2 class="section-title">Security incidents</h2>
+      <p class="section-sub">Alerts are generated from detection summaries and critical flow-level findings. Acknowledge after triage.</p>
+    </div>
+    <div class="section-actions">
+      <select class="form-select form-select-sm" id="alertStatus" style="width:auto">
+        <option value="open">Open only</option>
+        <option value="">All statuses</option>
+        <option value="acknowledged">Acknowledged</option>
+      </select>
+      <button class="btn btn-ghost btn-xs" id="refreshSecurityBtn"><svg><use href="#i-refresh"/></svg>Refresh</button>
+    </div>
+  </div>
+  <div id="alertList"><div class="muted small">Loading alerts…</div></div>
+</div>
+
+<div class="analysis-note mt-3 fade-up d4">
+  <svg><use href="#i-lock"/></svg>
+  <div><strong style="color:#bae6fd">Privacy note.</strong> Alerts contain only derived metadata (source/destination, predicted class, confidence, threat score). Raw packet payloads never reach the central dashboard.</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/security.js"></script>
+{% endblock %}

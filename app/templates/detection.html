@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero fade-up" style="padding:20px 22px">
+  <div class="hero-icon"><svg><use href="#i-shield"/></svg></div>
+  <div>
+    <div class="eyebrow">Inference · global model</div>
+    <h2>Classify network flows without centralizing traffic</h2>
+    <p>
+      The server's FedAvg checkpoint is deployed back into each silo. Detection
+      runs locally against private holdout flows, then only summaries and
+      alerts are written to the shared database. No raw packet data is uploaded.
+    </p>
+  </div>
+  <div class="hero-stats" style="flex-wrap:wrap;gap:18px">
+    <div class="hero-stat"><div class="val" id="heroModelAcc">—</div><div class="lbl">Global accuracy</div></div>
+    <div class="hero-stat"><div class="val" id="heroModelRound">—</div><div class="lbl">Model round</div></div>
+    <div class="hero-stat"><div class="val" id="heroModelStatus">—</div><div class="lbl">Checkpoint</div></div>
+  </div>
+</section>
+
+<div class="kpi-grid fade-up d1" style="margin-bottom:16px">
+  <div class="kpi"><div class="kpi-top"><span class="kpi-label">Analyzed flows</span><span class="kpi-icon"><svg><use href="#i-network"/></svg></span></div>
+    <div class="kpi-value" id="detTotal">—</div><div class="kpi-meta" id="detBatches">no batches</div></div>
+  <div class="kpi" style="--kpi-color:#fb923c;--kpi-glow:rgba(251,146,60,.16)"><div class="kpi-top"><span class="kpi-label">Attacks flagged</span><span class="kpi-icon"><svg><use href="#i-alert"/></svg></span></div>
+    <div class="kpi-value" id="detAttacks">—</div><div class="kpi-meta" id="detRate">—</div></div>
+  <div class="kpi" style="--kpi-color:#34d399;--kpi-glow:rgba(52,211,153,.16)"><div class="kpi-top"><span class="kpi-label">Benign flows</span><span class="kpi-icon"><svg><use href="#i-check"/></svg></span></div>
+    <div class="kpi-value" id="detNormal">—</div><div class="kpi-meta">predicted normal</div></div>
+  <div class="kpi" style="--kpi-color:#f43f5e;--kpi-glow:rgba(244,63,94,.16)"><div class="kpi-top"><span class="kpi-label">Open alerts</span><span class="kpi-icon"><svg><use href="#i-bolt"/></svg></span></div>
+    <div class="kpi-value" id="detAlerts">—</div><div class="kpi-meta" id="detConfidence">mean attack confidence</div></div>
+</div>
+
+<div class="panel fade-up d1" style="margin-bottom:16px">
+  <div class="section-head">
+    <div class="sh-main">
+      <div class="eyebrow">Analysis control</div>
+      <h2 class="section-title">Run a detection batch</h2>
+      <p class="section-sub">Samples private holdout flows from each selected silo and scores them with the latest federated global model.</p>
+    </div>
+    <div class="section-actions" id="modelBadge"></div>
+  </div>
+  <div class="row g-2 align-items-end">
+    <div class="col-lg-3 col-md-4">
+      <label class="form-label" for="detectionOrg">Organization</label>
+      <select class="form-select" id="detectionOrg"><option value="">All organizations</option></select>
+    </div>
+    <div class="col-lg-5 col-md-5">
+      <label class="form-label" for="sampleSize">Flows per organization <span class="mono" id="sampleValue">150</span></label>
+      <input class="form-range" id="sampleSize" type="range" min="20" max="500" step="10" value="150">
+    </div>
+    <div class="col-lg-4 col-md-3 d-flex gap-2">
+      <button class="btn btn-accent flex-fill" id="runDetectionBtn"><svg><use href="#i-search"/></svg>Analyze traffic</button>
+      <button class="btn btn-ghost" id="refreshDetectionBtn" title="Refresh"><svg><use href="#i-refresh"/></svg></button>
+    </div>
+  </div>
+  <div class="analysis-note mt-3">
+    <svg><use href="#i-lock"/></svg>
+    <div>Flows are read from each organization's local holdout inside the backend process. The global checkpoint contains only learned weights, never traffic records.</div>
+  </div>
+</div>
+
+<div class="row g-3 fade-up d2">
+  <div class="col-xl-5">
+    <div class="panel h-100">
+      <div class="section-head"><div class="sh-main"><div class="eyebrow">Threat categories</div><h2 class="section-title">Predictions by class</h2></div></div>
+      <div class="chart-box"><canvas id="detClassChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-xl-3">
+    <div class="panel h-100">
+      <div class="section-head"><div class="sh-main"><div class="eyebrow">Risk level</div><h2 class="section-title">Severity mix</h2></div></div>
+      <div class="chart-box"><canvas id="detSeverityChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="panel h-100">
+      <div class="section-head"><div class="sh-main"><div class="eyebrow">Silo contributions</div><h2 class="section-title">Detections per organization</h2></div></div>
+      <div class="chart-box"><canvas id="detOrgChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-3 fade-up d3">
+  <div class="section-head">
+    <div class="sh-main">
+      <div class="eyebrow">Flow-level results</div>
+      <h2 class="section-title">Detection ledger</h2>
+      <p class="section-sub" id="batchLabel">No batch selected.</p>
+    </div>
+    <div class="section-actions" style="flex-wrap:wrap">
+      <select class="form-select form-select-sm" id="filterOrg" style="width:auto"><option value="">All silos</option></select>
+      <select class="form-select form-select-sm" id="filterSeverity" style="width:auto">
+        <option value="">All severities</option>
+        <option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Info</option>
+      </select>
+      <label class="chip chip-neutral" style="cursor:pointer;padding:7px 10px">
+        <input type="checkbox" id="filterAttacks" class="form-check-input" style="margin:0"> attacks only
+      </label>
+    </div>
+  </div>
+  <div class="table-shell">
+    <table class="data-table">
+      <thead><tr>
+        <th>Time</th><th>Organization</th><th>Flow</th><th>Source → destination</th><th>Protocol</th>
+        <th>Prediction</th><th>Actual</th><th>Confidence</th><th>Severity</th><th>Score</th>
+      </tr></thead>
+      <tbody id="detectionRows"><tr><td colspan="10" class="muted">Loading detections…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/detection.js"></script>
+{% endblock %}

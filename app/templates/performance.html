@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="kpi-grid fade-up" style="margin-bottom:16px">
+  <div class="kpi"><div class="kpi-top"><span class="kpi-label">Global accuracy</span><span class="kpi-icon"><svg><use href="#i-chart"/></svg></span></div>
+    <div class="kpi-value" id="perfAcc">—</div><div class="kpi-meta">server audit holdout</div></div>
+  <div class="kpi" style="--kpi-color:#a78bfa;--kpi-glow:rgba(167,139,250,.16)"><div class="kpi-top"><span class="kpi-label">Macro F1</span><span class="kpi-icon"><svg><use href="#i-layers"/></svg></span></div>
+    <div class="kpi-value" id="perfF1">—</div><div class="kpi-meta">unweighted across 7 classes</div></div>
+  <div class="kpi" style="--kpi-color:#38bdf8;--kpi-glow:rgba(56,189,248,.16)"><div class="kpi-top"><span class="kpi-label">ROC-AUC</span><span class="kpi-icon"><svg><use href="#i-shield"/></svg></span></div>
+    <div class="kpi-value" id="perfAuc">—</div><div class="kpi-meta">macro one-vs-rest</div></div>
+  <div class="kpi" style="--kpi-color:#34d399;--kpi-glow:rgba(52,211,153,.16)"><div class="kpi-top"><span class="kpi-label">FedAvg lift</span><span class="kpi-icon"><svg><use href="#i-arrow"/></svg></span></div>
+    <div class="kpi-value" id="perfLift">—</div><div class="kpi-meta" id="perfLiftMeta">vs best local baseline</div></div>
+  <div class="kpi" style="--kpi-color:#fb923c;--kpi-glow:rgba(251,146,60,.16)"><div class="kpi-top"><span class="kpi-label">Attack recall</span><span class="kpi-icon"><svg><use href="#i-alert"/></svg></span></div>
+    <div class="kpi-value" id="perfAttackRecall">—</div><div class="kpi-meta">malicious flows caught</div></div>
+</div>
+
+<div id="perfBanner"></div>
+
+<div class="row g-3 fade-up d1">
+  <div class="col-xl-7">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Local vs collaborative</div>
+          <h2 class="section-title">Accuracy by organization</h2>
+          <p class="section-sub">Stand-alone models trained only on one silo versus the shared FedAvg model, both scored on that silo's own held-out split. The server-wide audit scorecard below is a separate, fully disjoint benchmark.</p>
+        </div>
+        <div class="section-actions"><button class="btn btn-ghost btn-xs" id="perfRefreshBtn"><svg><use href="#i-refresh"/></svg>Refresh</button></div>
+      </div>
+      <div class="chart-box lg"><canvas id="comparisonChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Convergence</div>
+          <h2 class="section-title">Global quality per round</h2>
+        </div>
+      </div>
+      <div class="chart-box lg"><canvas id="perfRoundsChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1 fade-up d2">
+  <div class="col-xl-5">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Per-class quality</div>
+          <h2 class="section-title">Global F1 by threat type</h2>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="perfClassChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-xl-7">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Audit confusion matrix</div>
+          <h2 class="section-title">Where the global model errors</h2>
+          <p class="section-sub">Rows are true labels, columns are predictions, measured on the server's disjoint holdout.</p>
+        </div>
+      </div>
+      <div id="confusionMatrix"><div class="muted small">No audit matrix available.</div></div>
+      <div class="severity-legend mt-3">
+        <span class="item"><span class="sw" style="background:rgba(34,211,238,.55)"></span>correct</span>
+        <span class="item"><span class="sw" style="background:rgba(244,63,94,.55)"></span>misclassified</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-3 fade-up d3">
+  <div class="section-head">
+    <div class="sh-main">
+      <div class="eyebrow">Detailed comparison</div>
+      <h2 class="section-title">Per-organization metrics</h2>
+    </div>
+    <div class="section-actions">
+      <a class="btn btn-ghost btn-xs" href="/api/export/results"><svg><use href="#i-download"/></svg>Export JSON</a>
+    </div>
+  </div>
+  <div class="table-shell">
+    <table class="data-table">
+      <thead><tr>
+        <th>Organization</th><th>Silo holdout</th><th>Local accuracy</th><th>Local F1</th>
+        <th>Global accuracy</th><th>Global F1</th><th>Δ Accuracy</th><th>Attack recall</th>
+      </tr></thead>
+      <tbody id="comparisonRows"><tr><td colspan="8" class="muted">Loading…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="row g-3 mt-1 fade-up d4">
+  <div class="col-xl-5">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main"><div class="eyebrow">Audit evaluation</div><h2 class="section-title">Global model scorecard</h2></div>
+      </div>
+      <div id="auditScorecard" class="small muted">No federated run has been evaluated yet.</div>
+    </div>
+  </div>
+  <div class="col-xl-7">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main"><div class="eyebrow">Per-class audit</div><h2 class="section-title">Precision / recall / F1</h2></div>
+      </div>
+      <div class="table-shell">
+        <table class="data-table">
+          <thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Support</th></tr></thead>
+          <tbody id="perClassRows"><tr><td colspan="5" class="muted">No audit class metrics.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/performance.js"></script>
+{% endblock %}

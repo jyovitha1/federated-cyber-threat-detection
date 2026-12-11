@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero fade-up" style="padding:22px">
+  <div class="hero-icon"><svg><use href="#i-layers"/></svg></div>
+  <div>
+    <div class="eyebrow">System design</div>
+    <h2>Privacy-preserving collaborative intrusion detection</h2>
+    <p>
+      Three independent organizations each train a local PyTorch classifier on their
+      own network telemetry. A Flower aggregation server averages the model weights
+      with FedAvg — raw logs, IP addresses and packet features never leave a silo.
+      The aggregated model is then deployed back to every organization for local detection.
+    </p>
+  </div>
+</section>
+
+<div class="row g-3 mt-1 fade-up d1">
+  <div class="col-xl-8">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Reference diagram</div>
+          <h2 class="section-title">Federated architecture at a glance</h2>
+          <p class="section-sub">Client-side training, server-side FedAvg, disjoint audit evaluation and the SOC dashboard.</p>
+        </div>
+        <div class="section-actions">
+          <a class="btn btn-ghost btn-xs" href="/static/img/architecture.svg" target="_blank"><svg><use href="#i-download"/></svg>Open SVG</a>
+        </div>
+      </div>
+      <div class="arch-figure">
+        <img src="/static/img/architecture.svg" alt="FEDSHIELD federated learning architecture diagram" loading="lazy">
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="panel mb-3">
+      <div class="eyebrow">At a glance</div>
+      <h2 class="section-title">Deployment facts</h2>
+      <div class="stat-line"><span class="l">Architecture</span><span class="v">Cross-silo federated learning</span></div>
+      <div class="stat-line"><span class="l">Aggregation</span><span class="v">FedAvg (weighted by samples)</span></div>
+      <div class="stat-line"><span class="l">Transport</span><span class="v">gRPC · Flower 1.13</span></div>
+      <div class="stat-line"><span class="l">Local model</span><span class="v">PyTorch MLP 32→128→64→7</span></div>
+      <div class="stat-line"><span class="l">Organizations</span><span class="v">3 simulated silos</span></div>
+      <div class="stat-line"><span class="l">Server data</span><span class="v">Disjoint audit set only</span></div>
+      <div class="stat-line"><span class="l">Backend</span><span class="v">FastAPI + SQLite</span></div>
+      <div class="stat-line"><span class="l">Frontend</span><span class="v">Jinja + Bootstrap + Chart.js</span></div>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">Live runtime</div>
+      <h2 class="section-title">Environment</h2>
+      <div id="runtimeList" class="mt-1"><span class="loading"></span> <span class="muted small">Reading runtime…</span></div>
+      <div class="analysis-note mt-3">
+        <svg><use href="#i-lock"/></svg>
+        <div>The Flower server process never receives a dataset path. Each client opens its private tensors and only returns model parameters.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-head mt-4 fade-up d1">
+  <div class="sh-main">
+    <div class="eyebrow">Modules</div>
+    <h2 class="section-title">Seven functional modules</h2>
+    <p class="section-sub">Mapped directly to the source tree so each module is easy to demonstrate during evaluation.</p>
+  </div>
+</div>
+<div class="row g-3 fade-up d2">
+  <div class="col-md-6 col-xl-3">
+    <div class="module-card">
+      <div class="mc-icon"><svg><use href="#i-database"/></svg></div>
+      <h4>1 · Data ingestion</h4>
+      <p>Loads CICIDS2017 / UNSW-NB15 CSVs or generates non-IID synthetic flows. Handles missing values, duplicates and label mapping.</p>
+      <div class="tiny mono dim mt-2">fl_core/data.py · scripts/import_dataset.py</div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="module-card">
+      <div class="mc-icon" style="color:#c4b5fd;background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.16)"><svg><use href="#i-layers"/></svg></div>
+      <h4>2 · Preprocessing</h4>
+      <p>Shared 32-feature schema, median imputation, IQR clipping, log scaling, stratified split and class-imbalance weighting.</p>
+      <div class="tiny mono dim mt-2">fl_core/schema.py · FlowPreprocessor</div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="module-card">
+      <div class="mc-icon" style="color:#6ee7b7;background:rgba(52,211,153,.08);border-color:rgba(52,211,153,.16)"><svg><use href="#i-cpu"/></svg></div>
+      <h4>3 · Local threat models</h4>
+      <p>Each silo trains a 7-class MLP with weighted cross-entropy and Adam. Baselines train stand-alone for the privacy comparison.</p>
+      <div class="tiny mono dim mt-2">fl_core/model.py · fl_core/client.py</div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="module-card">
+      <div class="mc-icon" style="color:#fcd34d;background:rgba(250,204,21,.08);border-color:rgba(250,204,21,.16)"><svg><use href="#i-network"/></svg></div>
+      <h4>4 · Flower orchestration</h4>
+      <p>Launches one gRPC server and one client subprocess per organization, tracks rounds, cancels runs and recovers stale jobs.</p>
+      <div class="tiny mono dim mt-2">app/services/training.py · scripts/fl_*.py</div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="module-card">
+      <div class="mc-icon" style="color:#7dd3fc;background:rgba(56,189,248,.08);border-color:rgba(56,189,248,.16)"><svg><use href="#i-layers"/></svg></div>
+      <h4>5 · FedAvg aggregation</h4>
+      <p>A custom Flower strategy averages weights proportionally, evaluates the global model on the audit holdout and checkpoints it.</p>
+      <div class="tiny mono dim mt-2">fl_core/strategy.py</div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="module-card">
+      <div class="mc-icon" style="color:#fda4af;background:rgba(244,63,94,.08);border-color:rgba(244,63,94,.16)"><svg><use href="#i-shield"/></svg></div>
+      <h4>6 · Threat detection</h4>
+      <p>Deploys the global checkpoint inside each silo to score holdout flows, assign severity, compute threat scores and raise alerts.</p>
+      <div class="tiny mono dim mt-2">app/services/detection.py</div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="module-card">
+      <div class="mc-icon" style="color:#f9a8d4;background:rgba(244,114,182,.08);border-color:rgba(244,114,182,.16)"><svg><use href="#i-chart"/></svg></div>
+      <h4>7 · SOC dashboard</h4>
+      <p>FastAPI JSON APIs feed the command centre: convergence, local-vs-global quality, detection ledger, alerts and exports.</p>
+      <div class="tiny mono dim mt-2">app/main.py · app/repository.py · app/static</div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-3">
+    <div class="module-card">
+      <div class="mc-icon" style="color:#93c5fd;background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.16)"><svg><use href="#i-server"/></svg></div>
+      <h4>Persistence</h4>
+      <p>SQLite stores organizations, datasets, runs, rounds, evaluations, detections, alerts and an event log for auditability.</p>
+      <div class="tiny mono dim mt-2">app/database.py · storage/fedsentinel.db</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1 fade-up d2">
+  <div class="col-xl-7">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Round lifecycle</div>
+          <h2 class="section-title">What happens in one federated round</h2>
+        </div>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-body"><h4>Server selects clients</h4><p>The Flower server samples the connected silos and sends the current global parameters over gRPC.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-body"><h4>Local training</h4><p>Each client runs <span class="code-inline">fit()</span> for 3 epochs on its private tensors using weighted cross-entropy.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-body"><h4>Weighted aggregation</h4><p>The strategy computes a sample-weighted average of the returned parameter tensors. No raw data is involved.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <div class="flow-body"><h4>Audit evaluation</h4><p>The new global model is scored on the server's disjoint audit holdout: accuracy, macro F1, ROC-AUC and confusion matrix.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">5</div>
+          <div class="flow-body"><h4>Client-side validation</h4><p>Each silo evaluates the same global weights on its own private holdout, producing the local-vs-global comparison.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">6</div>
+          <div class="flow-body"><h4>Checkpoint &amp; deploy</h4><p>At the final round the global model is saved to <span class="code-inline">storage/models/global_model.pt</span> and used for detection.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="panel mb-3">
+      <div class="eyebrow">Aggregation rule</div>
+      <h2 class="section-title">Federated Averaging</h2>
+      <div class="formula mt-2">w<sub>global</sub> = Σ<sub>i=1..K</sub> (n<sub>i</sub> / N) · w<sub>i</sub></div>
+      <p class="small muted mt-2" style="line-height:1.6">
+        <b style="color:#dbeafe">K</b> organizations, <b style="color:#dbeafe">n<sub>i</sub></b> training flows at silo i and
+        <b style="color:#dbeafe">N = Σ n<sub>i</sub></b>. Larger silos contribute proportionally more to each
+        aggregated tensor, which stabilises convergence under non-IID class distributions.
+      </p>
+      <div class="stat-line"><span class="l">Parameters per round</span><span class="v">10 tensors</span></div>
+      <div class="stat-line"><span class="l">Default local epochs</span><span class="v">3</span></div>
+      <div class="stat-line"><span class="l">Default rounds</span><span class="v">5</span></div>
+      <div class="stat-line"><span class="l">Noise / DP</span><span class="v">out of scope (documented extension)</span></div>
+    </div>
+    <div class="panel">
+      <div class="eyebrow">Privacy boundary</div>
+      <h2 class="section-title">What crosses the wire</h2>
+      <div class="table-shell mt-2">
+        <table class="data-table">
+          <thead><tr><th>Artifact</th><th>Stays local</th><th>Shared</th></tr></thead>
+          <tbody>
+            <tr><td>Raw flow rows</td><td><span class="chip chip-success">yes</span></td><td class="dim">no</td></tr>
+            <tr><td>IP addresses / payloads</td><td><span class="chip chip-success">yes</span></td><td class="dim">no</td></tr>
+            <tr><td>Model parameters</td><td class="dim">no</td><td><span class="chip chip-info">gRPC</span></td></tr>
+            <tr><td>Scalar metrics</td><td class="dim">no</td><td><span class="chip chip-info">yes</span></td></tr>
+            <tr><td>Audit holdout</td><td class="dim">server only</td><td><span class="chip chip-neutral">eval</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1 fade-up d3">
+  <div class="col-xl-6">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Data pipeline</div>
+          <h2 class="section-title">From CSV to tensors</h2>
+        </div>
+      </div>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="flow-num">A</div><div class="flow-body"><h4>Column harmonisation</h4><p>Dataset-specific headers are renamed into the canonical 32-feature schema. Two engineered ratios capture packet-size and flow-rate asymmetry.</p></div></div>
+        <div class="flow-step"><div class="flow-num">B</div><div class="flow-body"><h4>Cleaning</h4><p>Infinities and duplicate rows are removed; missing numeric values are imputed with training-fold medians.</p></div></div>
+        <div class="flow-step"><div class="flow-num">C</div><div class="flow-body"><h4>Robust scaling</h4><p>Features are clipped at the 1st/99th percentile then log1p-scaled and standardised, limiting outlier influence.</p></div></div>
+        <div class="flow-step"><div class="flow-num">D</div><div class="flow-body"><h4>Imbalance handling</h4><p>Class weights are computed from the training split and passed into the cross-entropy loss, so rare attacks still drive learning.</p></div></div>
+        <div class="flow-step"><div class="flow-num">E</div><div class="flow-body"><h4>Non-IID partitioning</h4><p>Each simulated silo receives a different class profile (banking, healthcare, cloud) to demonstrate realistic statistical heterogeneity.</p></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Technology</div>
+          <h2 class="section-title">Implementation stack</h2>
+        </div>
+      </div>
+      <div class="d-flex flex-wrap gap-2">
+        <span class="stack-chip"><b>PyTorch</b> local + global model</span>
+        <span class="stack-chip"><b>Flower</b> gRPC federation</span>
+        <span class="stack-chip"><b>FedAvg</b> custom strategy</span>
+        <span class="stack-chip"><b>scikit-learn</b> preprocessing + metrics</span>
+        <span class="stack-chip"><b>FastAPI</b> REST + Jinja pages</span>
+        <span class="stack-chip"><b>SQLite</b> run + detection store</span>
+        <span class="stack-chip"><b>Bootstrap 5</b> layout</span>
+        <span class="stack-chip"><b>Chart.js</b> telemetry</span>
+      </div>
+      <div class="eyebrow mt-4">Datasets</div>
+      <div class="stat-line"><span class="l">CICIDS2017</span><span class="v">mapped to 7 classes</span></div>
+      <div class="stat-line"><span class="l">UNSW-NB15</span><span class="v">mapped to 7 classes</span></div>
+      <div class="stat-line"><span class="l">Synthetic non-IID</span><span class="v">offline default</span></div>
+      <div class="stat-line"><span class="l">Audit holdout</span><span class="v">2,600 flows</span></div>
+      <div class="analysis-note mt-3">
+        <svg><use href="#i-info"/></svg>
+        <div>Every Kafka/Zeek-style live feed can be adapted by writing flows into the canonical CSV schema; the model and federation layer stay unchanged.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-3 fade-up d4">
+  <div class="section-head">
+    <div class="sh-main">
+      <div class="eyebrow">Project deliverables</div>
+      <h2 class="section-title">Documentation library</h2>
+      <p class="section-sub">Report, architecture notes, dataset setup, presentation content and viva preparation.</p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-ghost btn-sm" href="/documentation/README.md" target="_blank"><svg><use href="#i-info"/></svg>README</a>
+    <a class="btn btn-ghost btn-sm" href="/documentation/ARCHITECTURE.md" target="_blank"><svg><use href="#i-layers"/></svg>Architecture</a>
+    <a class="btn btn-ghost btn-sm" href="/documentation/DATASET_SETUP.md" target="_blank"><svg><use href="#i-database"/></svg>Dataset setup</a>
+    <a class="btn btn-ghost btn-sm" href="/documentation/PROJECT_REPORT.md" target="_blank"><svg><use href="#i-chart"/></svg>Project report</a>
+    <a class="btn btn-ghost btn-sm" href="/documentation/PPT_CONTENT.md" target="_blank"><svg><use href="#i-grid"/></svg>PPT content</a>
+    <a class="btn btn-ghost btn-sm" href="/documentation/VIVA_QA.md" target="_blank"><svg><use href="#i-search"/></svg>Viva Q&amp;A</a>
+    <a class="btn btn-outline-accent btn-sm" href="/api/export/results"><svg><use href="#i-download"/></svg>Export results JSON</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  async function loadRuntime() {
+    try {
+      const data = await API.get("/api/system");
+      const r = data.runtime;
+      const rows = [
+        ["Python", r.python],
+        ["PyTorch", r.torch],
+        ["Flower", r.flwr],
+        ["scikit-learn", r.sklearn],
+        ["FastAPI", r.fastapi],
+        ["Platform", r.platform],
+      ];
+      setHtml("runtimeList", rows.map(([l, v]) =>
+        `<div class="stat-line"><span class="l">${escapeHtml(l)}</span><span class="v mono tiny">${escapeHtml(v)}</span></div>`
+      ).join(""));
+    } catch (err) {
+      setHtml("runtimeList", `<div class="muted small">${escapeHtml(err.message)}</div>`);
+    }
+  }
+  loadRuntime();
+})();
+</script>
+{% endblock %}

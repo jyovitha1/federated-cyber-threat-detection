@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero fade-up">
+  <div class="hero-icon">
+    <svg><use href="#i-shield"/></svg>
+  </div>
+  <div>
+    <div class="eyebrow">Collaborative defense · no data sharing</div>
+    <h2>One global model, three private networks</h2>
+    <p>
+      Each organization trains on its own traffic and only shares model updates.
+      FedAvg combines them into a global intrusion-detection model that sees
+      threats no single silo could learn alone.
+    </p>
+  </div>
+  <div class="hero-actions">
+    <button class="btn btn-accent" id="quickDemoBtn">
+      <svg><use href="#i-play"/></svg>Run full demo
+    </button>
+    <a class="btn btn-ghost" href="/training">
+      <svg><use href="#i-cpu"/></svg>FL console
+    </a>
+  </div>
+</section>
+
+<div class="kpi-grid fade-up d1" style="margin-bottom:16px">
+  <div class="kpi" style="--kpi-color:#38bdf8;--kpi-chip:rgba(56,189,248,.1);--kpi-border:rgba(56,189,248,.18);--kpi-glow:rgba(56,189,248,.16)">
+    <div class="kpi-top"><span class="kpi-label">Organizations</span>
+      <span class="kpi-icon"><svg><use href="#i-building"/></svg></span></div>
+    <div class="kpi-value" id="kpiOrgs">—</div>
+    <div class="kpi-meta" id="kpiOrgsMeta">loading…</div>
+  </div>
+  <div class="kpi" style="--kpi-color:#a78bfa;--kpi-chip:rgba(167,139,250,.1);--kpi-border:rgba(167,139,250,.18);--kpi-glow:rgba(167,139,250,.16)">
+    <div class="kpi-top"><span class="kpi-label">Private flows</span>
+      <span class="kpi-icon"><svg><use href="#i-database"/></svg></span></div>
+    <div class="kpi-value" id="kpiFlows">—</div>
+    <div class="kpi-meta" id="kpiFlowsMeta">never centralized</div>
+  </div>
+  <div class="kpi" style="--kpi-color:#22d3ee;--kpi-chip:rgba(34,211,238,.1);--kpi-border:rgba(34,211,238,.18);--kpi-glow:rgba(34,211,238,.18)">
+    <div class="kpi-top"><span class="kpi-label">FL rounds</span>
+      <span class="kpi-icon"><svg><use href="#i-refresh"/></svg></span></div>
+    <div class="kpi-value" id="kpiRounds">—</div>
+    <div class="kpi-meta" id="kpiRoundsMeta">FedAvg aggregation</div>
+  </div>
+  <div class="kpi" style="--kpi-color:#34d399;--kpi-chip:rgba(52,211,153,.1);--kpi-border:rgba(52,211,153,.18);--kpi-glow:rgba(52,211,153,.18)">
+    <div class="kpi-top"><span class="kpi-label">Global accuracy</span>
+      <span class="kpi-icon"><svg><use href="#i-chart"/></svg></span></div>
+    <div class="kpi-value" id="kpiAccuracy">—</div>
+    <div class="kpi-meta" id="kpiAccuracyMeta">public audit holdout</div>
+  </div>
+  <div class="kpi" style="--kpi-color:#fb923c;--kpi-chip:rgba(251,146,60,.1);--kpi-border:rgba(251,146,60,.18);--kpi-glow:rgba(251,146,60,.18)">
+    <div class="kpi-top"><span class="kpi-label">Attacks detected</span>
+      <span class="kpi-icon"><svg><use href="#i-alert"/></svg></span></div>
+    <div class="kpi-value" id="kpiAttacks">—</div>
+    <div class="kpi-meta" id="kpiAttacksMeta">across all silos</div>
+  </div>
+  <div class="kpi" style="--kpi-color:#f43f5e;--kpi-chip:rgba(244,63,94,.1);--kpi-border:rgba(244,63,94,.18);--kpi-glow:rgba(244,63,94,.18)">
+    <div class="kpi-top"><span class="kpi-label">Open alerts</span>
+      <span class="kpi-icon"><svg><use href="#i-bolt"/></svg></span></div>
+    <div class="kpi-value" id="kpiAlerts">—</div>
+    <div class="kpi-meta" id="kpiAlertsMeta">awaiting triage</div>
+  </div>
+</div>
+
+<div class="row g-3 fade-up d2" style="margin-bottom:3px">
+  <div class="col-xl-8">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Federated convergence</div>
+          <h2 class="section-title">Global model quality per round</h2>
+          <p class="section-sub">Accuracy and macro-F1 measured on the server's disjoint public audit holdout. Local accuracy is the sample-weighted client-side score.</p>
+        </div>
+        <div class="section-actions">
+          <span class="live-indicator"><span class="dot"></span>live</span>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="convergenceChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Threat taxonomy</div>
+          <h2 class="section-title">Detected traffic mix</h2>
+        </div>
+      </div>
+      <div class="chart-box"><canvas id="threatMixChart"></canvas></div>
+      <div id="threatMixLegend" class="mt-2"></div>
+    </div>
+  </div>
+</div>
+
+<div class="section-head fade-up d2" style="margin-top:18px">
+  <div class="sh-main">
+    <div class="eyebrow">Data silos</div>
+    <h2 class="section-title">Participating organizations</h2>
+    <p class="section-sub">Each silo holds a private, non-IID slice of network telemetry. Raw rows are never uploaded.</p>
+  </div>
+  <div class="section-actions">
+    <a href="/organizations" class="btn btn-ghost btn-xs">Manage silos<svg style="margin-left:6px;margin-right:0"><use href="#i-arrow"/></svg></a>
+  </div>
+</div>
+<div class="row g-3" id="orgCards"></div>
+
+<div class="row g-3 fade-up d3" style="margin-top:16px">
+  <div class="col-xl-8">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Recent detections</div>
+          <h2 class="section-title">Classified network flows</h2>
+        </div>
+        <div class="section-actions">
+          <a href="/detection" class="btn btn-ghost btn-xs">Open detection</a>
+        </div>
+      </div>
+      <div class="table-shell">
+        <table class="data-table">
+          <thead>
+            <tr><th>Time</th><th>Organization</th><th>Source → destination</th><th>Prediction</th><th>Confidence</th><th>Severity</th></tr>
+          </thead>
+          <tbody id="recentDetections"><tr><td colspan="6" class="muted">Loading detections…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Activity stream</div>
+          <h2 class="section-title">Platform events</h2>
+        </div>
+      </div>
+      <div class="event-list" id="eventFeed"><div class="muted small">Loading events…</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 fade-up d4" style="margin-top:16px">
+  <div class="col-xl-7">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Security posture</div>
+          <h2 class="section-title">Open incidents</h2>
+        </div>
+        <div class="section-actions">
+          <a href="/security" class="btn btn-ghost btn-xs">Security center</a>
+        </div>
+      </div>
+      <div id="alertFeed"></div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Privacy budget</div>
+          <h2 class="section-title">What crossed the wire?</h2>
+        </div>
+      </div>
+      <div class="stat-line"><span class="l">Raw flow records uploaded</span><span class="v" style="color:#6ee7b7">0</span></div>
+      <div class="stat-line"><span class="l">Model parameter tensors per round</span><span class="v">10</span></div>
+      <div class="stat-line"><span class="l">Scalar metrics per client per round</span><span class="v">≤ 8</span></div>
+      <div class="stat-line"><span class="l">Local training epochs</span><span class="v" id="privacyEpochs">—</span></div>
+      <div class="stat-line"><span class="l">Aggregation strategy</span><span class="v">FedAvg</span></div>
+      <div class="analysis-note mt-3">
+        <svg><use href="#i-lock"/></svg>
+        <div>The central server only ever receives serialized weights and scalar scores. Organization datasets remain inside their own client processes.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}

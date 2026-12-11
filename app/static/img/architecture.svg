@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 720" width="1240" height="720" font-family="Inter, Segoe UI, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070d19"/>
+      <stop offset="1" stop-color="#04080f"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="1" stop-color="#6366f1"/>
+    </linearGradient>
+    <linearGradient id="org" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#102143"/>
+      <stop offset="1" stop-color="#0a1427"/>
+    </linearGradient>
+    <linearGradient id="server" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e2a3a"/>
+      <stop offset="1" stop-color="#0a1a30"/>
+    </linearGradient>
+    <marker id="arrowUp" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#22d3ee"/>
+    </marker>
+    <marker id="arrowDown" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#a78bfa"/>
+    </marker>
+    <marker id="arrowDim" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#64748b"/>
+    </marker>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1240" height="720" rx="18" fill="url(#bg)"/>
+  <g opacity="0.35">
+    <path d="M0 90 H1240 M0 180 H1240 M0 270 H1240 M0 360 H1240 M0 450 H1240 M0 540 H1240 M0 630 H1240" stroke="#94a3b8" stroke-opacity="0.05"/>
+    <path d="M90 0 V720 M180 0 V720 M270 0 V720 M360 0 V720 M450 0 V720 M540 0 V720 M630 0 V720 M720 0 V720 M810 0 V720 M900 0 V720 M990 0 V720 M1080 0 V720 M1170 0 V720" stroke="#94a3b8" stroke-opacity="0.05"/>
+  </g>
+
+  <text x="40" y="48" fill="#e8eefb" font-size="24" font-weight="800" letter-spacing="0.4">FEDSHIELD · Federated Cyber Threat Detection</text>
+  <text x="40" y="74" fill="#8296b4" font-size="13">Three independent organizations train one shared intrusion-detection model without exchanging raw network data.</text>
+
+  <!-- organizations -->
+  <g filter="url(#soft)">
+    <rect x="40" y="120" width="310" height="128" rx="14" fill="url(#org)" stroke="#38bdf8" stroke-opacity="0.35"/>
+    <rect x="40" y="120" width="4" height="128" rx="2" fill="#38bdf8"/>
+    <circle cx="74" cy="152" r="13" fill="#38bdf8" fill-opacity="0.12" stroke="#38bdf8" stroke-opacity="0.3"/>
+    <text x="74" y="157" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">01</text>
+    <text x="98" y="150" fill="#f0f7ff" font-size="15" font-weight="700">Aegis National Bank</text>
+    <text x="98" y="170" fill="#8296b4" font-size="11">Private dataset · 5,445 flows</text>
+    <rect x="60" y="188" width="128" height="40" rx="8" fill="#050b16" stroke="#38bdf8" stroke-opacity="0.2"/>
+    <text x="124" y="205" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="600">LOCAL DATASET</text>
+    <text x="124" y="219" text-anchor="middle" fill="#5f7393" font-size="9">never uploaded</text>
+    <rect x="198" y="188" width="132" height="40" rx="8" fill="#050b16" stroke="#38bdf8" stroke-opacity="0.2"/>
+    <text x="264" y="205" text-anchor="middle" fill="#7dd3fc" font-size="10" font-weight="600">LOCAL MODEL</text>
+    <text x="264" y="219" text-anchor="middle" fill="#5f7393" font-size="9">PyTorch MLP</text>
+  </g>
+
+  <g filter="url(#soft)">
+    <rect x="40" y="280" width="310" height="128" rx="14" fill="url(#org)" stroke="#34d399" stroke-opacity="0.35"/>
+    <rect x="40" y="280" width="4" height="128" rx="2" fill="#34d399"/>
+    <circle cx="74" cy="312" r="13" fill="#34d399" fill-opacity="0.12" stroke="#34d399" stroke-opacity="0.3"/>
+    <text x="74" y="317" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">02</text>
+    <text x="98" y="310" fill="#f0f7ff" font-size="15" font-weight="700">MediTrust Health</text>
+    <text x="98" y="330" fill="#8296b4" font-size="11">Private dataset · 5,144 flows</text>
+    <rect x="60" y="348" width="128" height="40" rx="8" fill="#050b16" stroke="#34d399" stroke-opacity="0.2"/>
+    <text x="124" y="365" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">LOCAL DATASET</text>
+    <text x="124" y="379" text-anchor="middle" fill="#5f7393" font-size="9">never uploaded</text>
+    <rect x="198" y="348" width="132" height="40" rx="8" fill="#050b16" stroke="#34d399" stroke-opacity="0.2"/>
+    <text x="264" y="365" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="600">LOCAL MODEL</text>
+    <text x="264" y="379" text-anchor="middle" fill="#5f7393" font-size="9">PyTorch MLP</text>
+  </g>
+
+  <g filter="url(#soft)">
+    <rect x="40" y="440" width="310" height="128" rx="14" fill="url(#org)" stroke="#a78bfa" stroke-opacity="0.35"/>
+    <rect x="40" y="440" width="4" height="128" rx="2" fill="#a78bfa"/>
+    <circle cx="74" cy="472" r="13" fill="#a78bfa" fill-opacity="0.12" stroke="#a78bfa" stroke-opacity="0.3"/>
+    <text x="74" y="477" text-anchor="middle" fill="#c4b5fd" font-size="11" font-weight="700">03</text>
+    <text x="98" y="470" fill="#f0f7ff" font-size="15" font-weight="700">Nexora Cloud Systems</text>
+    <text x="98" y="490" fill="#8296b4" font-size="11">Private dataset · 6,363 flows</text>
+    <rect x="60" y="508" width="128" height="40" rx="8" fill="#050b16" stroke="#a78bfa" stroke-opacity="0.2"/>
+    <text x="124" y="525" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="600">LOCAL DATASET</text>
+    <text x="124" y="539" text-anchor="middle" fill="#5f7393" font-size="9">never uploaded</text>
+    <rect x="198" y="508" width="132" height="40" rx="8" fill="#050b16" stroke="#a78bfa" stroke-opacity="0.2"/>
+    <text x="264" y="525" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="600">LOCAL MODEL</text>
+    <text x="264" y="539" text-anchor="middle" fill="#5f7393" font-size="9">PyTorch MLP</text>
+  </g>
+
+  <!-- exchange arrows -->
+  <g stroke="#22d3ee" stroke-width="2" fill="none">
+    <path d="M350 170 C 395 170, 400 220, 430 245" marker-end="url(#arrowUp)"/>
+    <path d="M350 330 C 395 330, 400 300, 430 290" marker-end="url(#arrowUp)"/>
+    <path d="M350 490 C 395 490, 400 380, 430 330" marker-end="url(#arrowUp)"/>
+  </g>
+  <g stroke="#a78bfa" stroke-width="1.7" stroke-dasharray="6 5" fill="none">
+    <path d="M430 260 C 402 240, 398 190, 354 182" marker-end="url(#arrowDown)"/>
+    <path d="M430 300 C 404 304, 398 322, 354 330" marker-end="url(#arrowDown)"/>
+    <path d="M430 350 C 404 380, 398 470, 354 486" marker-end="url(#arrowDown)"/>
+  </g>
+  <text x="366" y="205" fill="#22d3ee" font-size="10" font-weight="600">weights + metrics ↑</text>
+  <text x="366" y="222" fill="#a78bfa" font-size="10" font-weight="600">global weights ↓</text>
+
+  <!-- coordination server -->
+  <g filter="url(#soft)">
+    <rect x="430" y="160" width="360" height="330" rx="16" fill="url(#server)" stroke="#22d3ee" stroke-opacity="0.4" stroke-width="1.5"/>
+    <rect x="430" y="160" width="360" height="52" rx="16" fill="#22d3ee" fill-opacity="0.08"/>
+    <text x="458" y="192" fill="#a5f3fc" font-size="15" font-weight="800" letter-spacing="0.4">FLOWER AGGREGATION SERVER</text>
+    <text x="458" y="230" fill="#e8eefb" font-size="12.5" font-weight="700">FedAvg strategy · gRPC on localhost</text>
+    <text x="458" y="250" fill="#8296b4" font-size="11">3 clients · 10 parameter tensors · zero raw rows</text>
+
+    <rect x="454" y="268" width="312" height="74" rx="10" fill="#040a14" stroke="#22d3ee" stroke-opacity="0.22"/>
+    <text x="470" y="291" fill="#67e8f9" font-size="10" font-weight="700" letter-spacing="1">FEDAVG AGGREGATION</text>
+    <text x="470" y="314" fill="#dbeafe" font-size="12" font-family="Consolas, monospace">w_global = Σ (n_i / N) · w_i</text>
+    <text x="470" y="332" fill="#64748b" font-size="10">weighted by each silo's local sample count</text>
+
+    <rect x="454" y="356" width="150" height="58" rx="9" fill="#040a14" stroke="#34d399" stroke-opacity="0.25"/>
+    <text x="529" y="377" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">ROUNDS</text>
+    <text x="529" y="398" text-anchor="middle" fill="#e8eefb" font-size="16" font-weight="700">1 … 5</text>
+
+    <rect x="616" y="356" width="150" height="58" rx="9" fill="#040a14" stroke="#f59e0b" stroke-opacity="0.25"/>
+    <text x="691" y="377" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="700">AUDIT HOLDOUT</text>
+    <text x="691" y="398" text-anchor="middle" fill="#e8eefb" font-size="16" font-weight="700">2,600 flows</text>
+
+    <rect x="454" y="428" width="312" height="42" rx="9" fill="#22d3ee" fill-opacity="0.06" stroke="#22d3ee" stroke-opacity="0.18"/>
+    <text x="610" y="454" text-anchor="middle" fill="#a5f3fc" font-size="10.5">server stores no organization dataset</text>
+  </g>
+
+  <!-- deploy arrows -->
+  <path d="M790 300 H 880" stroke="#22d3ee" stroke-width="2" fill="none" marker-end="url(#arrowUp)"/>
+  <text x="800" y="288" fill="#67e8f9" font-size="10" font-weight="600">aggregate once</text>
+
+  <g filter="url(#soft)">
+    <rect x="880" y="160" width="320" height="140" rx="14" fill="url(#org)" stroke="#22d3ee" stroke-opacity="0.35"/>
+    <text x="900" y="188" fill="#a5f3fc" font-size="13" font-weight="700">GLOBAL MODEL CHECKPOINT</text>
+    <text x="900" y="210" fill="#8296b4" font-size="11">32 → 128 → 64 → 7 PyTorch MLP</text>
+    <text x="900" y="229" fill="#8296b4" font-size="11">LayerNorm · dropout · weighted CE</text>
+    <rect x="900" y="244" width="128" height="34" rx="7" fill="#050b16" stroke="#22d3ee" stroke-opacity="0.2"/>
+    <text x="964" y="265" text-anchor="middle" fill="#67e8f9" font-size="9.5">global_model.pt</text>
+    <rect x="1040" y="244" width="140" height="34" rx="7" fill="#050b16" stroke="#22d3ee" stroke-opacity="0.2"/>
+    <text x="1110" y="265" text-anchor="middle" fill="#67e8f9" font-size="9.5">audit metrics</text>
+  </g>
+
+  <g filter="url(#soft)">
+    <rect x="880" y="340" width="320" height="180" rx="14" fill="url(#org)" stroke="#38bdf8" stroke-opacity="0.3"/>
+    <text x="900" y="368" fill="#bae6fd" font-size="13" font-weight="700">FASTAPI SOC DASHBOARD</text>
+    <text x="900" y="390" fill="#8296b4" font-size="11">SQLite · Chart.js · Jinja templates</text>
+    <rect x="900" y="406" width="280" height="1" fill="#94a3b8" fill-opacity="0.12"/>
+    <text x="900" y="430" fill="#c3d2e6" font-size="11">▸ Live round telemetry &amp; convergence</text>
+    <text x="900" y="450" fill="#c3d2e6" font-size="11">▸ Local vs global performance analysis</text>
+    <text x="900" y="470" fill="#c3d2e6" font-size="11">▸ Classified flow ledger &amp; severity</text>
+    <text x="900" y="490" fill="#c3d2e6" font-size="11">▸ Alert queue with acknowledgement</text>
+  </g>
+
+  <path d="M1040 300 V 330" stroke="#22d3ee" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#arrowUp)"/>
+  <text x="1052" y="322" fill="#67e8f9" font-size="9.5">serves</text>
+
+  <!-- audit eval -->
+  <g>
+    <path d="M610 490 V 530" stroke="#f59e0b" stroke-width="1.7" fill="none" stroke-dasharray="5 4" marker-end="url(#arrowDim)"/>
+    <rect x="430" y="536" width="360" height="72" rx="11" fill="#0a1427" stroke="#f59e0b" stroke-opacity="0.28"/>
+    <text x="458" y="561" fill="#fcd34d" font-size="10.5" font-weight="700">DISJOINT EVALUATION (never trained on)</text>
+    <text x="458" y="581" fill="#b9c6da" font-size="10.5">accuracy · macro F1 · ROC-AUC · confusion matrix</text>
+    <text x="458" y="597" fill="#64748b" font-size="9.5">generated separately from all three silos</text>
+  </g>
+
+  <!-- legend -->
+  <g>
+    <rect x="880" y="556" width="320" height="104" rx="11" fill="#0a1427" stroke="#94a3b8" stroke-opacity="0.15"/>
+    <text x="900" y="580" fill="#8296b4" font-size="10" font-weight="700" letter-spacing="1">PRIVACY BOUNDARY</text>
+    <rect x="900" y="594" width="280" height="1" fill="#94a3b8" fill-opacity="0.1"/>
+    <text x="900" y="616" fill="#c3d2e6" font-size="10.5">▸ Raw flows stay inside each silo process</text>
+    <text x="900" y="633" fill="#c3d2e6" font-size="10.5">▸ Only weights + scalar metrics cross the wire</text>
+    <text x="900" y="650" fill="#c3d2e6" font-size="10.5">▸ Server audit set is disjoint from all silos</text>
+  </g>
+
+  <text x="40" y="694" fill="#465a76" font-size="10">B.Tech AIML mini project · PyTorch · Flower · FastAPI · SQLite · Chart.js</text>
+</svg>

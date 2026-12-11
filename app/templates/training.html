@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 fade-up">
+  <div class="col-xl-8">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Federated learning console</div>
+          <h2 class="section-title" id="activeRunLabel">No active run</h2>
+          <p class="section-sub">Real Flower gRPC deployment on localhost — one aggregation server plus one training process per organization.</p>
+        </div>
+        <div class="section-actions">
+          <span class="chip chip-neutral" id="stageBadge">idle</span>
+          <span class="chip chip-info" id="activeElapsed">0s</span>
+        </div>
+      </div>
+
+      <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(128px,1fr));margin-bottom:14px">
+        <div class="kpi" style="min-height:88px">
+          <div class="kpi-top"><span class="kpi-label">Round</span><span class="kpi-icon"><svg><use href="#i-refresh"/></svg></span></div>
+          <div class="kpi-value" id="activeRound" style="font-size:20px">—</div>
+          <div class="kpi-meta">FedAvg cycle</div>
+        </div>
+        <div class="kpi" style="min-height:88px;--kpi-color:#34d399;--kpi-glow:rgba(52,211,153,.16)">
+          <div class="kpi-top"><span class="kpi-label">Audit acc</span><span class="kpi-icon"><svg><use href="#i-check"/></svg></span></div>
+          <div class="kpi-value" id="activeAcc" style="font-size:20px">—</div>
+          <div class="kpi-meta">server holdout</div>
+        </div>
+        <div class="kpi" style="min-height:88px;--kpi-color:#a78bfa;--kpi-glow:rgba(167,139,250,.16)">
+          <div class="kpi-top"><span class="kpi-label">Macro F1</span><span class="kpi-icon"><svg><use href="#i-chart"/></svg></span></div>
+          <div class="kpi-value" id="activeF1" style="font-size:20px">—</div>
+          <div class="kpi-meta">global model</div>
+        </div>
+        <div class="kpi" style="min-height:88px;--kpi-color:#fb923c;--kpi-glow:rgba(251,146,60,.16)">
+          <div class="kpi-top"><span class="kpi-label">Clients</span><span class="kpi-icon"><svg><use href="#i-network"/></svg></span></div>
+          <div class="kpi-value" id="activeClients" style="font-size:20px">—</div>
+          <div class="kpi-meta" id="activeClientsMeta">connected</div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <span class="tiny muted" id="progressLabel">Idle</span>
+        <span class="tiny mono dim" id="progressValue">0 / 0</span>
+      </div>
+      <div class="progress progress-thin"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+      <div class="chart-box mt-3" style="height:230px"><canvas id="telemetryChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="panel mb-3">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Launch</div>
+          <h2 class="section-title">Training configuration</h2>
+        </div>
+      </div>
+      <div class="row g-2">
+        <div class="col-6">
+          <label class="form-label" for="roundsInput">FL rounds</label>
+          <input class="form-control" id="roundsInput" type="number" min="1" max="20" value="5">
+        </div>
+        <div class="col-6">
+          <label class="form-label" for="epochsInput">Local epochs</label>
+          <input class="form-control" id="epochsInput" type="number" min="1" max="10" value="3">
+        </div>
+        <div class="col-6">
+          <label class="form-label" for="batchInput">Batch size</label>
+          <input class="form-control" id="batchInput" type="number" min="16" max="1024" step="16" value="128">
+        </div>
+        <div class="col-6">
+          <label class="form-label" for="lrInput">Learning rate</label>
+          <input class="form-control" id="lrInput" type="number" min="0.00001" max="0.1" step="0.0005" value="0.001">
+        </div>
+      </div>
+      <button class="btn btn-accent w-100 mt-3" id="startDemoBtn"><svg><use href="#i-play"/></svg>Run full demo</button>
+      <div class="tiny muted mt-2" style="line-height:1.5">Baseline models (privacy comparison) → 5 FedAvg rounds → global detection model.</div>
+      <div class="d-flex gap-2 mt-2">
+        <button class="btn btn-ghost btn-sm flex-fill" id="startFederatedBtn">Federated only</button>
+        <button class="btn btn-ghost btn-sm flex-fill" id="startBaselineBtn">Baseline only</button>
+      </div>
+      <button class="btn btn-danger-soft btn-sm w-100 mt-2" id="cancelBtn" disabled>Cancel active run</button>
+    </div>
+
+    <div class="panel">
+      <div class="section-head panel-tight" style="margin-bottom:10px">
+        <div class="sh-main">
+          <div class="eyebrow">Processes</div>
+          <h2 class="section-title">Localhost deployment</h2>
+        </div>
+      </div>
+      <div id="processList" class="small muted">No processes running.</div>
+      <div class="analysis-note mt-3">
+        <svg><use href="#i-lock"/></svg>
+        <div>The server process has no access to silo paths. Clients are separate OS processes; only gRPC weight updates leave them.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1 fade-up d1">
+  <div class="col-xl-7">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Event log</div>
+          <h2 class="section-title">Federation activity</h2>
+        </div>
+        <div class="section-actions"><span class="live-indicator"><span class="dot"></span>polling</span></div>
+      </div>
+      <div class="console" id="eventConsole"><div class="console-line"><span class="ts">--:--:--</span><span class="lvl">i</span><span class="msg">Waiting for a run…</span></div></div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Per-round metrics</div>
+          <h2 class="section-title">Round telemetry</h2>
+        </div>
+      </div>
+      <div class="table-shell">
+        <table class="data-table">
+          <thead><tr><th>Round</th><th>Global acc</th><th>Global F1</th><th>Local acc</th><th>Duration</th></tr></thead>
+          <tbody id="roundTable"><tr><td colspan="5" class="muted">No rounds completed yet.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="panel mt-3 fade-up d2">
+  <div class="section-head">
+    <div class="sh-main">
+      <div class="eyebrow">Client view</div>
+      <h2 class="section-title">Latest global model by organization</h2>
+      <p class="section-sub">The same aggregated weights evaluated on each silo's private holdout — local non-IID data stays where it is.</p>
+    </div>
+  </div>
+  <div class="table-shell">
+    <table class="data-table">
+      <thead><tr><th>Organization</th><th>Round</th><th>Local model acc</th><th>Global model acc</th><th>Global F1</th><th>Holdout flows</th><th>Δ Accuracy</th></tr></thead>
+      <tbody id="orgRoundTable"><tr><td colspan="7" class="muted">Waiting for a federated run.</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="panel mt-3 fade-up d3">
+  <div class="section-head">
+    <div class="sh-main">
+      <div class="eyebrow">History</div>
+      <h2 class="section-title">Training runs</h2>
+    </div>
+    <div class="section-actions">
+      <a class="btn btn-ghost btn-xs" href="/api/training/runs" target="_blank">Raw JSON</a>
+    </div>
+  </div>
+  <div class="table-shell">
+    <table class="data-table">
+      <thead><tr><th>Run</th><th>Type</th><th>Status</th><th>Rounds</th><th>Local epochs</th><th>Created</th><th>Finished</th><th></th></tr></thead>
+      <tbody id="runHistory"><tr><td colspan="8" class="muted">Loading runs…</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="runModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow" id="runModalEyebrow">Training run</div>
+          <h5 class="modal-title" id="runModalTitle">Run detail</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="runModalBody"><span class="loading"></span> <span class="muted small">Loading…</span></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="loadLogsBtn">Load process logs</button>
+        <button class="btn btn-ghost btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/training.js"></script>
+{% endblock %}

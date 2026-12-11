@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 align-items-stretch fade-up" style="margin-bottom:16px">
+  <div class="col-xl-8">
+    <div class="panel h-100">
+      <div class="section-head">
+        <div class="sh-main">
+          <div class="eyebrow">Data silos</div>
+          <h2 class="section-title">Independent organizations</h2>
+          <p class="section-sub">Simulated tenants on this machine. Each silo keeps its own raw telemetry and trains locally; the aggregator only receives model updates.</p>
+        </div>
+        <div class="section-actions">
+          <button class="btn btn-ghost btn-sm" id="refreshOrgsBtn"><svg><use href="#i-refresh"/></svg>Refresh</button>
+          <button class="btn btn-accent btn-sm" data-bs-toggle="modal" data-bs-target="#addOrgModal"><svg><use href="#i-building"/></svg>Add silo</button>
+        </div>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">
+        <div class="kpi" style="min-height:96px">
+          <div class="kpi-top"><span class="kpi-label">Total silos</span><span class="kpi-icon"><svg><use href="#i-building"/></svg></span></div>
+          <div class="kpi-value" id="orgTotal">—</div>
+          <div class="kpi-meta" id="orgReadyMeta">—</div>
+        </div>
+        <div class="kpi" style="min-height:96px;--kpi-color:#a78bfa;--kpi-glow:rgba(167,139,250,.16)">
+          <div class="kpi-top"><span class="kpi-label">Private flows</span><span class="kpi-icon"><svg><use href="#i-database"/></svg></span></div>
+          <div class="kpi-value" id="orgFlows">—</div>
+          <div class="kpi-meta">owned locally</div>
+        </div>
+        <div class="kpi" style="min-height:96px;--kpi-color:#fb923c;--kpi-glow:rgba(251,146,60,.16)">
+          <div class="kpi-top"><span class="kpi-label">Malicious flows</span><span class="kpi-icon"><svg><use href="#i-alert"/></svg></span></div>
+          <div class="kpi-value" id="orgAttacks">—</div>
+          <div class="kpi-meta" id="orgAttackRate">—</div>
+        </div>
+        <div class="kpi" style="min-height:96px;--kpi-color:#34d399;--kpi-glow:rgba(52,211,153,.16)">
+          <div class="kpi-top"><span class="kpi-label">Avg global acc</span><span class="kpi-icon"><svg><use href="#i-chart"/></svg></span></div>
+          <div class="kpi-value" id="orgGlobal">—</div>
+          <div class="kpi-meta">across silos</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-4">
+    <div class="panel h-100">
+      <div class="eyebrow">Privacy boundary</div>
+      <h2 class="section-title">Silo isolation model</h2>
+      <div class="flow-steps mt-3">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-body"><h4>Local ownership</h4><p>Each organization's CSV, preprocessor and tensors live under its own private path.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-body"><h4>Local training</h4><p>The client process trains a PyTorch MLP on its own flows for the requested epochs.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-body"><h4>Weights only</h4><p>Only ten parameter tensors and scalar metrics are sent to the Flower server.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section-head fade-up d1">
+  <div class="sh-main">
+    <div class="eyebrow">Registry</div>
+    <h2 class="section-title">Organization inventory</h2>
+    <p class="section-sub">Prepare a silo, attach a real CICIDS2017 / UNSW-NB15 CSV, or regenerate synthetic non-IID data.</p>
+  </div>
+  <div class="section-actions">
+    <button class="btn btn-ghost btn-xs" id="prepareAllBtn"><svg><use href="#i-refresh"/></svg>Prepare all</button>
+  </div>
+</div>
+<div class="row g-3" id="orgGrid">
+  <div class="col-12"><div class="panel"><span class="loading"></span> <span class="muted small">Loading organizations…</span></div></div>
+</div>
+
+<!-- Organization detail -->
+<div class="modal fade" id="orgDetailModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow" id="detailEyebrow">Organization</div>
+          <h5 class="modal-title" id="detailTitle">Organization</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="detailBody">
+        <span class="loading"></span> <span class="muted small">Loading details…</span>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Dataset source -->
+<div class="modal fade" id="datasetModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">Data source</div>
+          <h5 class="modal-title" id="datasetModalTitle">Configure dataset</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="datasetOrgId">
+        <div class="mb-3">
+          <label class="form-label" for="datasetSource">Source type</label>
+          <select class="form-select" id="datasetSource">
+            <option value="synthetic">Synthetic CICIDS-style generator (offline)</option>
+            <option value="cicids2017">CICIDS2017 mapped CSV</option>
+            <option value="unsw-nb15">UNSW-NB15 mapped CSV</option>
+          </select>
+        </div>
+        <div class="mb-3" id="datasetFileGroup" style="display:none">
+          <label class="form-label" for="datasetFile">Absolute CSV path</label>
+          <input class="form-control" id="datasetFile" placeholder="C:\data\Wednesday-workingHours.pcap_ISCX.csv">
+          <div class="tiny muted mt-2">The importer maps dataset-specific columns to the canonical 32-feature space. Raw rows stay in the silo.</div>
+        </div>
+        <div class="analysis-note" id="datasetNote">
+          <svg><use href="#i-info"/></svg>
+          <div>Regenerating a synthetic silo keeps the non-IID class profile of that organization and re-runs preprocessing.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-accent btn-sm" id="datasetApplyBtn">Apply &amp; prepare</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add organization -->
+<div class="modal fade" id="addOrgModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <div class="eyebrow">New tenant</div>
+          <h5 class="modal-title">Register an organization</h5>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label class="form-label" for="newOrgName">Organization name</label>
+          <input class="form-control" id="newOrgName" placeholder="Orion Energy Grid">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="newOrgSector">Sector</label>
+          <input class="form-control" id="newOrgSector" placeholder="Critical infrastructure">
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="newOrgDesc">Description</label>
+          <input class="form-control" id="newOrgDesc" placeholder="SCADA and substation telemetry">
+        </div>
+        <div class="analysis-note">
+          <svg><use href="#i-database"/></svg>
+          <div>A fresh non-IID synthetic dataset will be generated for this silo on creation. It joins the federation automatically on the next run.</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-accent btn-sm" id="createOrgBtn">Create organization</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/organizations.js"></script>
+{% endblock %}

@@ -87,9 +87,9 @@ if DOCS_DIR.exists():
 def _page(request: Request, name: str, template: str) -> HTMLResponse:
     title, subtitle = PAGES.get(name, ("FEDSHIELD", ""))
     return templates.TemplateResponse(
-        template,
-        {
-            "request": request,
+        request=request,
+        name=template,
+        context={
             "app_name": APP_NAME,
             "app_tagline": APP_TAGLINE,
             "version": APP_VERSION,

@@ -1,5 +1,7 @@
 # FEDSHIELD — Federated Learning Based Collaborative Cyber Threat Detection for Distributed Networks
 
+[![Tests](https://github.com/jyovitha1/federated-cyber-threat-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/jyovitha1/federated-cyber-threat-detection/actions/workflows/tests.yml)
+
 A complete B.Tech AIML mini project that trains one intrusion-detection model across three
 independent organizations **without moving their raw network traffic**. Each organization trains
 locally with PyTorch; a Flower (gRPC) server combines the model updates with **Federated Averaging
@@ -280,6 +282,6 @@ localhost; only the web UI is exposed.
 ## 11. Academic use
 
 This repository is intended as a B.Tech 3rd-year AIML mini-project submission. You may reuse the
-code and documents for your own coursework with attribution. The synthetic benchmark is for
-demonstration; always report real-dataset metrics separately and never present them as
-production accuracy.
+code and documents for your own coursework with attribution (MIT License — see `LICENSE`). The
+synthetic benchmark is for demonstration; always report real-dataset metrics separately and never
+present them as production accuracy.
